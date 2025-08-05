@@ -39,9 +39,11 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
       });
     } catch (e) {
       logger.d('Error fetching users: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to load users: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load users: $e')),
+        );
+      }
     } finally {
       setState(() {
         _isLoading = false;
@@ -61,8 +63,8 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
     }
     return _users.where((user) {
       return user.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-             user.email.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-             user.id.toLowerCase().contains(_searchQuery.toLowerCase());
+          user.email.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+          user.id.toLowerCase().contains(_searchQuery.toLowerCase());
     }).toList();
   }
 
@@ -71,7 +73,8 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Clear User Bill'),
-        content: Text('Are you sure you want to clear the bill for $userName? This will set their current bill to 0.'),
+        content: Text(
+            'Are you sure you want to clear the bill for $userName? This will set their current bill to 0.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -96,7 +99,8 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
         final allUsers = await GoogleSheetsService.getAllUsers();
         User? userToClearBill = allUsers.firstWhere(
           (user) => user.id == userId,
-          orElse: () => throw Exception('User with ID $userId not found.'), // Handle case where user is not found
+          orElse: () => throw Exception(
+              'User with ID $userId not found.'), // Handle case where user is not found
         );
 
         // 2. Call the correct method: updateUserBillAndRewards
@@ -108,20 +112,26 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
         );
 
         if (success) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Bill for $userName cleared successfully!')),
-          );
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Bill for $userName cleared successfully!')),
+            );
+          }
           _fetchUsers(); // Refresh the list to show the updated bill
         } else {
+          if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Failed to clear bill for $userName.')),
           );
+          }
         }
-            } catch (e) {
+      } catch (e) {
         logger.d('Error clearing user bill: $e');
+        if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('An error occurred while clearing bill: $e')),
         );
+        }
       } finally {
         setState(() {
           _isLoading = false;
@@ -149,12 +159,13 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
                 hintStyle: const TextStyle(color: Colors.white70),
                 prefixIcon: const Icon(Icons.search, color: Colors.white),
                 filled: true,
-                fillColor: Colors.white.withOpacity(0.2),
+                fillColor: Colors.white.withValues(alpha: 0.2),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(30.0),
                   borderSide: BorderSide.none,
                 ),
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
               ),
               style: const TextStyle(color: Colors.white),
             ),
@@ -166,16 +177,19 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
           : _filteredUsers.isEmpty && _searchQuery.isEmpty
               ? const Center(child: Text('No users found.'))
               : _filteredUsers.isEmpty && _searchQuery.isNotEmpty
-                  ? Center(child: Text('No users matching "$_searchQuery" found.'))
+                  ? Center(
+                      child: Text('No users matching "$_searchQuery" found.'))
                   : ListView.builder(
                       padding: const EdgeInsets.all(8.0),
                       itemCount: _filteredUsers.length,
                       itemBuilder: (context, index) {
                         final user = _filteredUsers[index];
                         return Card(
-                          margin: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+                          margin: const EdgeInsets.symmetric(
+                              vertical: 8.0, horizontal: 4.0),
                           elevation: 3,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                           child: Padding(
                             padding: const EdgeInsets.all(16.0),
                             child: Column(
@@ -184,8 +198,12 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
                                 Row(
                                   children: [
                                     Icon(
-                                      user.isAdmin ? Icons.person_add_alt_1 : Icons.person,
-                                      color: user.isAdmin ? Colors.redAccent : Colors.deepPurple,
+                                      user.isAdmin
+                                          ? Icons.person_add_alt_1
+                                          : Icons.person,
+                                      color: user.isAdmin
+                                          ? Colors.redAccent
+                                          : Colors.deepPurple,
                                       size: 28,
                                     ),
                                     const SizedBox(width: 10),
@@ -195,21 +213,29 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
                                         style: TextStyle(
                                           fontSize: 20,
                                           fontWeight: FontWeight.bold,
-                                          color: user.isAdmin ? Colors.redAccent : Colors.black87,
+                                          color: user.isAdmin
+                                              ? Colors.redAccent
+                                              : Colors.black87,
                                         ),
                                       ),
                                     ),
                                     // Display admin tag if applicable
                                     if (user.isAdmin)
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 4),
                                         decoration: BoxDecoration(
-                                          color: Colors.redAccent.withOpacity(0.2),
-                                          borderRadius: BorderRadius.circular(5),
+                                          color:
+                                              Colors.redAccent.withValues(alpha: 0.2),
+                                          borderRadius:
+                                              BorderRadius.circular(5),
                                         ),
                                         child: const Text(
                                           'Admin',
-                                          style: TextStyle(color: Colors.redAccent, fontSize: 12, fontWeight: FontWeight.bold),
+                                          style: TextStyle(
+                                              color: Colors.redAccent,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold),
                                         ),
                                       ),
                                   ],
@@ -217,31 +243,39 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
                                 const SizedBox(height: 8),
                                 Text(
                                   'ID: ${user.id}',
-                                  style: const TextStyle(fontSize: 14, color: Colors.grey),
+                                  style: const TextStyle(
+                                      fontSize: 14, color: Colors.grey),
                                 ),
                                 Text(
                                   'Email: ${user.email}',
-                                  style: const TextStyle(fontSize: 14, color: Colors.grey),
+                                  style: const TextStyle(
+                                      fontSize: 14, color: Colors.grey),
                                 ),
                                 const SizedBox(height: 12),
                                 Row(
                                   children: [
-                                    const Icon(Icons.account_balance_wallet, color: Colors.blueGrey, size: 20),
+                                    const Icon(Icons.account_balance_wallet,
+                                        color: Colors.blueGrey, size: 20),
                                     const SizedBox(width: 5),
                                     Text(
                                       'Current Bill: ${user.currentBill.toStringAsFixed(2)} KD',
-                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                      style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
                                     ),
                                   ],
                                 ),
                                 const SizedBox(height: 5),
                                 Row(
                                   children: [
-                                    const Icon(Icons.star, color: Colors.amber, size: 20),
+                                    const Icon(Icons.star,
+                                        color: Colors.amber, size: 20),
                                     const SizedBox(width: 5),
                                     Text(
                                       'Rewards: ${user.rewards.toStringAsFixed(2)} KD',
-                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                      style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
                                     ),
                                   ],
                                 ),
@@ -251,15 +285,23 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
                                   Align(
                                     alignment: Alignment.centerRight,
                                     child: ElevatedButton.icon(
-                                      onPressed: () => _clearUserBill(user.id, user.name),
-                                      icon: const Icon(Icons.check_circle_outline, color: Colors.white),
-                                      label: const Text('Clear Bill', style: TextStyle(color: Colors.white)),
+                                      onPressed: () =>
+                                          _clearUserBill(user.id, user.name),
+                                      icon: const Icon(
+                                          Icons.check_circle_outline,
+                                          color: Colors.white),
+                                      label: const Text('Clear Bill',
+                                          style:
+                                              TextStyle(color: Colors.white)),
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.green, // Button color
+                                        backgroundColor:
+                                            Colors.green, // Button color
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(10),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
                                         ),
-                                        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 15, vertical: 10),
                                       ),
                                     ),
                                   ),

@@ -11,16 +11,19 @@ typedef VoidCallback = void Function();
 class EmployeeItemsListScreen extends StatefulWidget {
   // These parameters are essential and will be passed from EmployeeHomeScreen
   final String userId;
-  final VoidCallback onUpdate; // Callback to notify EmployeeHomeScreen of data changes
+  final VoidCallback
+      onUpdate; // Callback to notify EmployeeHomeScreen of data changes
 
   const EmployeeItemsListScreen({
     Key? key,
     required this.userId,
-    required this.onUpdate, required String userName,
+    required this.onUpdate,
+    required String userName,
   }) : super(key: key);
 
   @override
-  State<EmployeeItemsListScreen> createState() => _EmployeeItemsListScreenState();
+  State<EmployeeItemsListScreen> createState() =>
+      _EmployeeItemsListScreenState();
 }
 
 class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
@@ -43,10 +46,13 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
     });
     try {
       final items = await GoogleSheetsService.getAllItems();
-      final user = await GoogleSheetsService.getUserById(widget.userId); // Fetch user data using passed userId
+      final user = await GoogleSheetsService.getUserById(
+          widget.userId); // Fetch user data using passed userId
 
       setState(() {
-        _items = items.where((item) => item.available).toList(); // Only show available items
+        _items = items
+            .where((item) => item.available)
+            .toList(); // Only show available items
         // Initialize quantities to 0 for all items
         _selectedQuantities = {
           for (var item in _items) item.id: 0
@@ -56,9 +62,11 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
       });
     } catch (e) {
       logger.d('Error fetching items or user data: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to load items or user data.')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to load items or user data.')),
+        );
+      }
     } finally {
       setState(() {
         _isLoading = false;
@@ -83,8 +91,13 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
       if (quantity > 0) {
         // Find the item by ID. Using firstWhere to ensure we get the correct item object.
         final item = _items.firstWhere((i) => i.id == itemId,
-            orElse: () =>
-                Item(itemId: '', itemName: '', price: 0.0, qrCode: '', category: '', available: false)); // Fallback
+            orElse: () => Item(
+                itemId: '',
+                itemName: '',
+                price: 0.0,
+                qrCode: '',
+                category: '',
+                available: false)); // Fallback
         if (item.id.isNotEmpty) {
           total += item.price * quantity;
         }
@@ -119,7 +132,8 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text('Confirm Purchase'),
-          content: Text('Total amount: ${_totalSelectedValue.toStringAsFixed(3)} KD. Confirm purchase?'),
+          content: Text(
+              'Total amount: ${_totalSelectedValue.toStringAsFixed(3)} KD. Confirm purchase?'),
           actions: <Widget>[
             TextButton(
               child: const Text('Cancel'),
@@ -145,9 +159,13 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
 
       try {
         if (_currentUser == null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Error: User data not available. Please try again.')),
-          );
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                  content: Text(
+                      'Error: User data not available. Please try again.')),
+            );
+          }
           return;
         }
 
@@ -163,9 +181,11 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
           final quantity = entry.value;
 
           if (quantity > 0) {
-            final item = _items.firstWhere((i) => i.id == itemId); // Using item.id
+            final item =
+                _items.firstWhere((i) => i.id == itemId); // Using item.id
             for (int i = 0; i < quantity; i++) {
-              bool transactionRecorded = await GoogleSheetsService.recordTransaction(
+              bool transactionRecorded =
+                  await GoogleSheetsService.recordTransaction(
                 userId: widget.userId, // Use the userId passed to the widget
                 itemId: item.id,
                 itemName: item.name,
@@ -185,19 +205,24 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
 
         if (allTransactionsSuccessful) {
           // Update the user's bill and rewards in Google Sheets
-          bool userUpdateSuccess = await GoogleSheetsService.updateUserBillAndRewards(
+          bool userUpdateSuccess =
+              await GoogleSheetsService.updateUserBillAndRewards(
             widget.userId,
             newBill,
             newRewards,
           );
 
           if (userUpdateSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Purchase successful! Bill updated. Earned ${newRewards.toStringAsFixed(3)} rewards.',
-              style: const TextStyle( color: Color(0xFF000000),
-               ),
-               ), backgroundColor: const Color(0xFFC8E6C9))
-            );
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(
+                    'Purchase successful! Bill updated. Earned ${newRewards.toStringAsFixed(3)} rewards.',
+                    style: const TextStyle(
+                      color: Color(0xFF000000),
+                    ),
+                  ),
+                  backgroundColor: const Color(0xFFC8E6C9)));
+            }
             // Clear selected quantities after successful confirmation
             setState(() {
               _selectedQuantities.updateAll((key, value) => 0);
@@ -209,20 +234,31 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
             // This will also update _currentUser for subsequent transactions
             _fetchItemsAndUserData();
           } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Purchase recorded, but failed to update user bill/rewards.')),
-            );
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                    content: Text(
+                        'Purchase recorded, but failed to update user bill/rewards.')),
+              );
+            }
           }
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Some transactions failed. Please check logs.')),
-          );
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                  content:
+                      Text('Some transactions failed. Please check logs.')),
+            );
+          }
         }
       } catch (e) {
         logger.d('Error confirming selection: $e');
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('An error occurred during confirmation.')),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text('An error occurred during confirmation.')),
+          );
+        }
       } finally {
         setState(() {
           _isLoading = false; // Hide loading indicator
@@ -240,38 +276,38 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
         Padding(
           padding: const EdgeInsets.all(16.0),
           child: TextField(
-           decoration: InputDecoration(
-        hintText: 'Search items...',
-        prefixIcon: const Icon(Icons.search),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: Colors.black,
-            width: 1.0,
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: Colors.black,
-            width: 1.0,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(
-            color: Colors.black,
-            width: 2.0,
-          ),
-        ),
-        filled: true,
-        fillColor: Colors.white.withOpacity(0.8),
-      ),
-      onChanged: (value) {
-        setState(() {
-          _searchQuery = value;
-        });
-      },
+            decoration: InputDecoration(
+              hintText: 'Search items...',
+              prefixIcon: const Icon(Icons.search),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Colors.black,
+                  width: 1.0,
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Colors.black,
+                  width: 1.0,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(
+                  color: Colors.black,
+                  width: 2.0,
+                ),
+              ),
+              filled: true,
+              fillColor: Colors.white.withValues(alpha: 0.8),
+            ),
+            onChanged: (value) {
+              setState(() {
+                _searchQuery = value;
+              });
+            },
           ),
         ),
         Padding(
@@ -281,11 +317,17 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
             children: [
               const Text(
                 'Total Selected value',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.deepPurple),
+                style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.deepPurple),
               ),
               Text(
                 '${_totalSelectedValue.toStringAsFixed(3)} KD',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green),
+                style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.green),
               ),
             ],
           ),
@@ -301,24 +343,31 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
                         final item = _filteredItems[index];
                         final quantity = _selectedQuantities[item.id] ?? 0;
                         return Card(
-                          margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: 16.0, vertical: 8.0),
                           elevation: 2,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
                           child: Padding(
                             padding: const EdgeInsets.all(12.0),
                             child: Row(
                               children: [
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         item.name,
-                                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                        style: const TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.bold),
                                       ),
                                       Text(
                                         'Price: ${item.price.toStringAsFixed(3)} KD',
-                                        style: TextStyle(fontSize: 14, color: Colors.grey[700]),
+                                        style: TextStyle(
+                                            fontSize: 14,
+                                            color: Colors.grey[700]),
                                       ),
                                     ],
                                   ),
@@ -326,26 +375,36 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
                                 Row(
                                   children: [
                                     IconButton(
-                                      icon: const Icon(Icons.remove_circle, color: Colors.red),
-                                      onPressed: () => _updateQuantity(item.id, -1),
+                                      icon: const Icon(Icons.remove_circle,
+                                          color: Colors.red),
+                                      onPressed: () =>
+                                          _updateQuantity(item.id, -1),
                                     ),
                                     Text(
                                       quantity.toString(),
-                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                      style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
                                     ),
                                     IconButton(
-                                      icon: const Icon(Icons.add_circle, color: Colors.green),
-                                      onPressed: () => _updateQuantity(item.id, 1),
+                                      icon: const Icon(Icons.add_circle,
+                                          color: Colors.green),
+                                      onPressed: () =>
+                                          _updateQuantity(item.id, 1),
                                     ),
                                     IconButton(
-                                      icon: const Icon(Icons.delete, color: Colors.grey),
+                                      icon: const Icon(Icons.delete,
+                                          color: Colors.grey),
                                       onPressed: () {
                                         setState(() {
                                           _selectedQuantities[item.id] = 0;
                                           _calculateTotalSelectedValue();
                                         });
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text('${item.name} quantity reset to 0.')),
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                              content: Text(
+                                                  '${item.name} quantity reset to 0.')),
                                         );
                                       },
                                     ),
@@ -379,7 +438,8 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.redAccent,
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
                     foregroundColor: Colors.white,
                   ),
                   child: const Text('Dismiss', style: TextStyle(fontSize: 18)),
@@ -392,14 +452,16 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green,
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
                     foregroundColor: Colors.white,
                   ),
                   child: _isLoading
                       ? const SizedBox(
                           height: 20,
                           width: 20,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                          child: CircularProgressIndicator(
+                              color: Colors.white, strokeWidth: 2),
                         )
                       : const Text('Confirm', style: TextStyle(fontSize: 18)),
                 ),
@@ -407,7 +469,9 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 10), // Reduced height slightly as there's no FAB below this widget
+        const SizedBox(
+            height:
+                10), // Reduced height slightly as there's no FAB below this widget
       ],
     );
   }

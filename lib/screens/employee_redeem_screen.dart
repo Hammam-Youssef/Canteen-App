@@ -9,12 +9,14 @@ typedef VoidCallback = void Function();
 
 class EmployeeRedeemScreen extends StatefulWidget {
   final String userId;
-  final VoidCallback onUpdate; // Callback to notify EmployeeHomeScreen of data changes
+  final VoidCallback
+      onUpdate; // Callback to notify EmployeeHomeScreen of data changes
 
   const EmployeeRedeemScreen({
     Key? key,
     required this.userId,
-    required this.onUpdate, required String userName,
+    required this.onUpdate,
+    required String userName,
   }) : super(key: key);
 
   @override
@@ -41,9 +43,12 @@ class _EmployeeRedeemScreenState extends State<EmployeeRedeemScreen> {
       _currentUser = await GoogleSheetsService.getUserById(widget.userId);
     } catch (e) {
       logger.d('Error fetching user data for redeem: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to load user data for redemption.')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text('Failed to load user data for redemption.')),
+        );
+      }
     } finally {
       setState(() {
         _isLoading = false;
@@ -60,7 +65,8 @@ class _EmployeeRedeemScreenState extends State<EmployeeRedeemScreen> {
   Future<void> _confirmRedemption() async {
     if (_currentUser == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('User data not available. Cannot redeem.')),
+        const SnackBar(
+            content: Text('User data not available. Cannot redeem.')),
       );
       return;
     }
@@ -74,7 +80,8 @@ class _EmployeeRedeemScreenState extends State<EmployeeRedeemScreen> {
 
     if (_redeemAmount > _currentUser!.rewards) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Redemption amount exceeds available rewards.')),
+        const SnackBar(
+            content: Text('Redemption amount exceeds available rewards.')),
       );
       return;
     }
@@ -84,7 +91,8 @@ class _EmployeeRedeemScreenState extends State<EmployeeRedeemScreen> {
       builder: (BuildContext context) {
         return AlertDialog(
           title: const Text('Confirm Redemption'),
-          content: Text('Redeem ${_redeemAmount.toStringAsFixed(3)} KD from your rewards?'),
+          content: Text(
+              'Redeem ${_redeemAmount.toStringAsFixed(3)} KD from your rewards?'),
           actions: <Widget>[
             TextButton(
               child: const Text('Cancel'),
@@ -113,7 +121,10 @@ class _EmployeeRedeemScreenState extends State<EmployeeRedeemScreen> {
         // It's crucial to confirm if redemption affects the *current bill* or is a separate transaction.
         // For now, I'm assuming it reduces the bill, capping at 0.
         double newBill = _currentUser!.currentBill - _redeemAmount;
-        if (newBill < 0) newBill = 0; // Ensure bill doesn't go negative if redeeming more than bill
+        if (newBill < 0) {
+          newBill =
+              0; // Ensure bill doesn't go negative if redeeming more than bill
+        }
 
         // Update user's rewards and bill in Google Sheets
         bool success = await GoogleSheetsService.updateUserBillAndRewards(
@@ -123,27 +134,36 @@ class _EmployeeRedeemScreenState extends State<EmployeeRedeemScreen> {
         );
 
         if (success) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Successfully redeemed ${_redeemAmount.toStringAsFixed(3)} KD!', style: 
-            const TextStyle(
-            color: Color(0xFF000000)),
-            ), backgroundColor: const Color(0xFFC8E6C9)
-            ),
-          );
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                  content: Text(
+                    'Successfully redeemed ${_redeemAmount.toStringAsFixed(3)} KD!',
+                    style: const TextStyle(color: Color(0xFF000000)),
+                  ),
+                  backgroundColor: const Color(0xFFC8E6C9)),
+            );
+          }
           _redeemController.clear();
           _onRedeemAmountChanged('0.0'); // Reset local state
           widget.onUpdate(); // Trigger refresh on EmployeeHomeScreen
           _fetchUserData(); // Refresh local user data
         } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Failed to redeem rewards. Please try again.')),
-          );
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                  content: Text('Failed to redeem rewards. Please try again.')),
+            );
+          }
         }
       } catch (e) {
         logger.d('Error during redemption: $e');
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('An error occurred during redemption.')),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text('An error occurred during redemption.')),
+          );
+        }
       } finally {
         setState(() {
           _isLoading = false;
@@ -172,7 +192,8 @@ class _EmployeeRedeemScreenState extends State<EmployeeRedeemScreen> {
           Card(
             margin: const EdgeInsets.only(bottom: 16.0),
             elevation: 4,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             child: Padding(
               padding: const EdgeInsets.all(20.0),
               child: Column(
@@ -185,7 +206,10 @@ class _EmployeeRedeemScreenState extends State<EmployeeRedeemScreen> {
                   const SizedBox(height: 8),
                   Text(
                     '${_currentUser!.rewards.toStringAsFixed(3)} KD',
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.orange),
+                    style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.orange),
                   ),
                 ],
               ),
@@ -198,9 +222,10 @@ class _EmployeeRedeemScreenState extends State<EmployeeRedeemScreen> {
             decoration: InputDecoration(
               labelText: 'Amount to Redeem (KD)',
               hintText: 'e.g., 0.500',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              border:
+                  OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
               filled: true,
-              fillColor: Colors.white.withOpacity(0.8),
+              fillColor: Colors.white.withValues(alpha: 0.8),
             ),
             onChanged: _onRedeemAmountChanged,
           ),
@@ -211,8 +236,10 @@ class _EmployeeRedeemScreenState extends State<EmployeeRedeemScreen> {
               backgroundColor: Colors.deepPurple,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 15),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              minimumSize: const Size(double.infinity, 50), // Make button full width
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
+              minimumSize:
+                  const Size(double.infinity, 50), // Make button full width
             ),
             child: _isLoading
                 ? const CircularProgressIndicator(color: Colors.white)

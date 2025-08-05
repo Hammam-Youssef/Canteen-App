@@ -583,7 +583,7 @@ class GoogleSheetsService {
       for (int i = 1; i < allRows.length; i++) {
         final row = allRows[i];
         if (row.length > balanceColumnIndex) {
-          totalBill += double.tryParse(row[balanceColumnIndex].toString() ?? '0.0') ?? 0.0;
+          totalBill += double.tryParse(row[balanceColumnIndex].toString()) ?? 0.0;
         }
       }
       logger.d('Total bills for all users: ${totalBill.toStringAsFixed(3)} KD');
@@ -632,17 +632,17 @@ class GoogleSheetsService {
       for (int i = 1; i < allRows.length; i++) {
         final row = allRows[i];
         if (row.length > userIdColIndex && row[userIdColIndex].toString() == userId &&
-            int.tryParse(row[monthColIndex].toString() ?? '') == month &&
-            int.tryParse(row[yearColIndex].toString() ?? '') == year) {
+            int.tryParse(row[monthColIndex].toString()) == month &&
+            int.tryParse(row[yearColIndex].toString()) == year) {
           transactions.add({
             'transaction_id': row[0].toString(),
             'user_id': row[userIdColIndex].toString(),
             'item_id': row[itemIdColIndex].toString(),
             'item_name': row[itemNameColIndex].toString(),
-            'price': double.tryParse(row[priceColIndex].toString() ?? '0.0') ?? 0.0,
+            'price': double.tryParse(row[priceColIndex].toString()) ?? 0.0,
             'date': row[dateColIndex].toString(),
-            'month': int.tryParse(row[monthColIndex].toString() ?? '0') ?? 0,
-            'year': int.tryParse(row[yearColIndex].toString() ?? '0') ?? 0,
+            'month': int.tryParse(row[monthColIndex].toString()) ?? 0,
+            'year': int.tryParse(row[yearColIndex].toString()) ?? 0,
           });
         }
       }
@@ -686,10 +686,10 @@ class GoogleSheetsService {
       for (int i = 1; i < allRows.length; i++) {
         final row = allRows[i];
         if (row.length > userIdColIndex && row.length > priceColIndex &&
-            int.tryParse(row[monthColIndex].toString() ?? '') == month &&
-            int.tryParse(row[yearColIndex].toString() ?? '') == year) {
-          final userId = row[userIdColIndex].toString() ?? 'unknown_user';
-          final price = double.tryParse(row[priceColIndex].toString() ?? '0.0') ?? 0.0;
+            int.tryParse(row[monthColIndex].toString()) == month &&
+            int.tryParse(row[yearColIndex].toString()) == year) {
+          final userId = row[userIdColIndex].toString();
+          final price = double.tryParse(row[priceColIndex].toString()) ?? 0.0;
           monthlyBills.update(userId, (value) => value + price, ifAbsent: () => price);
         }
       }

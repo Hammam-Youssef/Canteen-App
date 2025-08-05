@@ -42,9 +42,11 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
       });
     } catch (e) {
       logger.d('Error fetching total bills: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to load total bills: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load total bills: $e')),
+        );
+      }
     } finally {
       setState(() {
         _isLoadingBills = false;
@@ -70,7 +72,8 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar( // Using the custom app bar
+      appBar: CustomAppBar(
+        // Using the custom app bar
         userName: widget.userName,
         backgroundColor: Colors.redAccent, // Admin specific color
         actions: [
@@ -102,19 +105,24 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                 // Total Bills Card
                 Card(
                   elevation: 4,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(15)),
                   child: Padding(
                     padding: const EdgeInsets.all(20.0),
                     child: Row(
                       children: [
-                        Image.asset('assets/icons/Bill.png', height: 50,),
+                        Image.asset(
+                          'assets/icons/Bill.png',
+                          height: 50,
+                        ),
                         const SizedBox(width: 15),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
                               'Total Bills',
-                              style: TextStyle(fontSize: 18, color: Colors.grey),
+                              style:
+                                  TextStyle(fontSize: 18, color: Colors.grey),
                             ),
                             _isLoadingBills
                                 ? const CircularProgressIndicator()
@@ -138,12 +146,16 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                   onTap: _navigateToAllUsers,
                   child: Card(
                     elevation: 4,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15)),
                     child: Padding(
                       padding: const EdgeInsets.all(20.0),
                       child: Row(
                         children: [
-                          Image.asset('assets/icons/users.png', height: 50,),
+                          Image.asset(
+                            'assets/icons/users.png',
+                            height: 50,
+                          ),
                           const SizedBox(width: 15),
                           const Text(
                             'Manage Users',
@@ -154,7 +166,8 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                             ),
                           ),
                           const Spacer(),
-                          const Icon(Icons.arrow_forward_ios, color: Colors.grey),
+                          const Icon(Icons.arrow_forward_ios,
+                              color: Colors.grey),
                         ],
                       ),
                     ),

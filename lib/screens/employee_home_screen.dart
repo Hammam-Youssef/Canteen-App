@@ -105,7 +105,7 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                                   'KD ${_currentUser!.currentBill.toStringAsFixed(3)}',
                               iconData: Icons.money,
                               iconColor: Colors.deepOrange,
-                              iconBackgroundColor: Colors.deepOrange.withOpacity(0.1),
+                              iconBackgroundColor: Colors.deepOrange.withValues(alpha:0.1),
                             ),
                             const SizedBox(height: 16),
                             RewardsCard(
@@ -113,7 +113,7 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                               value: '${_currentUser!.rewards.toStringAsFixed(3)} Points',
                               iconData: Icons.star,
                               iconColor: Colors.amber,
-                              iconBackgroundColor: Colors.amber.withOpacity(0.1),
+                              iconBackgroundColor: Colors.amber.withValues(alpha:0.1),
                             ),
                             const SizedBox(height: 24),
                             SizedBox(

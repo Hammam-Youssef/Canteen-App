@@ -18,7 +18,8 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  bool _isAdminLogin = false; // State for the 'Login as Admin' checkbox (though login logic handles isAdmin from User model)
+  bool _isAdminLogin =
+      false; // State for the 'Login as Admin' checkbox (though login logic handles isAdmin from User model)
   bool _isLoading = false; // To show loading indicator
   bool _isPasswordVisible = false; // State for password visibility
 
@@ -49,7 +50,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       // Explicitly type loggedInUser as User?
-      final User? loggedInUser = await GoogleSheetsService.authenticateUser(email, password);
+      final User? loggedInUser =
+          await GoogleSheetsService.authenticateUser(email, password);
 
       if (loggedInUser != null) {
         // Authentication successful!
@@ -62,52 +64,64 @@ class _LoginScreenState extends State<LoginScreen> {
         final SharedPreferences prefs = await SharedPreferences.getInstance();
         await prefs.setBool('isLoggedIn', true);
         await prefs.setString('loggedInUserId', userId);
-        await prefs.setString('loggedInUserName', userName); // Save the user's name
-        await prefs.setBool('isAdminUser', loggedInUser.isAdmin); // Save admin status
+        await prefs.setString(
+            'loggedInUserName', userName); // Save the user's name
+        await prefs.setBool(
+            'isAdminUser', loggedInUser.isAdmin); // Save admin status
         // --- END Persistent Login ---
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Login Successful!',style: TextStyle(
-            color: Color(0xFF000000)
-          ),), backgroundColor: Color(0xFFC8E6C9)),
-          
-        );
-
-        // Now, check if the user is an admin and navigate accordingly.
-        if (loggedInUser.isAdmin) {
-          // Navigate to Admin Home Screen
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => AdminHomeScreen(
-                userId: userId,
-                userName: userName,
-              ),
-            ),
-          );
-        } else {
-          // Navigate to Employee Home Screen
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => EmployeeHomeScreen(
-                userId: userId,
-                userName: userName,
-              ),
-            ),
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text(
+                  'Login Successful!',
+                  style: TextStyle(color: Color(0xFF000000)),
+                ),
+                backgroundColor: Color(0xFFC8E6C9)),
           );
         }
+        // Now, check if the user is an admin and navigate accordingly.
+        if (loggedInUser.isAdmin) {
+          if (mounted) {
+            // Navigate to Admin Home Screen
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (context) => AdminHomeScreen(
+                  userId: userId,
+                  userName: userName,
+                ),
+              ),
+            );
+          }
+        } else {
+          if (mounted) {
+            // Navigate to Employee Home Screen
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (context) => EmployeeHomeScreen(
+                  userId: userId,
+                  userName: userName,
+                ),
+              ),
+            );
+          }
+        }
       } else {
-        // Authentication failed
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Invalid email or password')),
-        );
+        if (mounted) {
+          // Authentication failed
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Invalid email or password')),
+          );
+        }
       }
     } catch (e) {
       logger.d('Login Error: $e');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('An error occurred during login: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('An error occurred during login: $e')),
+        );
+      }
     } finally {
       setState(() {
         _isLoading = false; // Hide loading indicator
@@ -120,7 +134,10 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: Colors.grey[200], // Or your desired background color
       appBar: AppBar(
-        title: const Text('Canteen Login', style: TextStyle(color: Color(0xFFFFFFFF)),),
+        title: const Text(
+          'Canteen Login',
+          style: TextStyle(color: Color(0xFFFFFFFF)),
+        ),
         backgroundColor: const Color(0xFF6A5ACD), // Example AppBar color
       ),
       body: Center(
@@ -131,25 +148,30 @@ class _LoginScreenState extends State<LoginScreen> {
             children: <Widget>[
               // Assuming you have an image at assets/icons/Canteen.png
               Container(
-  height: 200, // Match the height of your image
-  width: 200,  // You might want to define a width for the container too,
-              // or let the image define its width proportionally.
-              // If the image is square and height is 200, width 200 makes sense.
-              // Adjust as needed for your image's aspect ratio.
-  decoration: BoxDecoration(
-    color: Colors.transparent, // Background color of the container, usually transparent if only for shadow
-    borderRadius: BorderRadius.circular(50.0), // Optional: if you want rounded corners on the shadow
-    boxShadow: [
-      BoxShadow(
-        color: Colors.grey.withOpacity(0.4), // Shadow color and opacity
-        spreadRadius: 1, // How much the shadow spreads outwards
-        blurRadius: 100,  // How blurry the shadow is
-        offset: const Offset(0, 8), // Offset of the shadow (x, y)
-      ),
-    ],
-  ),
-  child: Image.asset('assets/icons/canteen.png'), // The image itself
-),
+                height: 200, // Match the height of your image
+                width:
+                    200, // You might want to define a width for the container too,
+                // or let the image define its width proportionally.
+                // If the image is square and height is 200, width 200 makes sense.
+                // Adjust as needed for your image's aspect ratio.
+                decoration: BoxDecoration(
+                  color: Colors
+                      .transparent, // Background color of the container, usually transparent if only for shadow
+                  borderRadius: BorderRadius.circular(
+                      50.0), // Optional: if you want rounded corners on the shadow
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey
+                          .withValues(alpha: 0.4), // Shadow color and opacity
+                      spreadRadius: 1, // How much the shadow spreads outwards
+                      blurRadius: 100, // How blurry the shadow is
+                      offset: const Offset(0, 8), // Offset of the shadow (x, y)
+                    ),
+                  ],
+                ),
+                child:
+                    Image.asset('assets/icons/canteen.png'), // The image itself
+              ),
               const SizedBox(height: 16.0),
               const Text(
                 'Canteen App',
@@ -166,7 +188,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _emailController,
                 decoration: InputDecoration(
                   labelText: 'Email',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                   prefixIcon: const Icon(Icons.email),
                 ),
                 keyboardType: TextInputType.emailAddress,
@@ -176,11 +199,15 @@ class _LoginScreenState extends State<LoginScreen> {
                 controller: _passwordController,
                 decoration: InputDecoration(
                   labelText: 'Password',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                   prefixIcon: const Icon(Icons.lock),
-                  suffixIcon: IconButton( // Updated for show/hide password functionality
+                  suffixIcon: IconButton(
+                    // Updated for show/hide password functionality
                     icon: Icon(
-                      _isPasswordVisible ? Icons.visibility : Icons.visibility_off,
+                      _isPasswordVisible
+                          ? Icons.visibility
+                          : Icons.visibility_off,
                     ),
                     onPressed: () {
                       setState(() {
@@ -189,7 +216,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                   ),
                 ),
-                obscureText: !_isPasswordVisible, // Toggles based on _isPasswordVisible
+                obscureText:
+                    !_isPasswordVisible, // Toggles based on _isPasswordVisible
               ),
               const SizedBox(height: 16.0),
 
@@ -219,7 +247,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: ElevatedButton(
                         onPressed: _loginUser, // Calls the _loginUser method
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF6A5ACD), // Button background color
+                          backgroundColor: const Color(
+                              0xFF6A5ACD), // Button background color
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -240,7 +269,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   bool connected = GoogleSheetsService.hasValidCredentials();
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(connected ? 'Connection Successful!' : 'Connection Failed!'),
+                      content: Text(connected
+                          ? 'Connection Successful!'
+                          : 'Connection Failed!'),
                       backgroundColor: connected ? Colors.green : Colors.red,
                     ),
                   );
