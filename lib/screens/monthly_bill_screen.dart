@@ -1,7 +1,7 @@
 // lib/screens/monthly_bill_screen.dart
 import 'package:canteen_app_pro/services/google_sheets_service.dart';
 import 'package:flutter/material.dart';
-
+import 'package:canteen_app_pro/config/config.dart';
 
 class MonthlyBillScreen extends StatefulWidget {
   final String? userId; // Null if admin wants to view all, specific ID for employee
@@ -100,7 +100,7 @@ class _MonthlyBillScreenState extends State<MonthlyBillScreen> {
       }
     } catch (e, st) {
       _errorMessage = 'Failed to load transactions: $e';
-      print('Error fetching transactions: $e\n$st'); // Print stack trace for more detail
+      logger.d('Error fetching transactions: $e\n$st'); // Print stack trace for more detail
     } finally {
       setState(() {
         _isLoading = false;

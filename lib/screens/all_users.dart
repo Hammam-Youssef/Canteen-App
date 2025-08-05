@@ -1,5 +1,5 @@
 // lib/screens/all_users.dart
-
+import 'package:canteen_app_pro/config/config.dart';
 import 'package:canteen_app_pro/models/user.dart'; // Make sure this path is correct
 import 'package:canteen_app_pro/services/google_sheets_service.dart'; // Make sure this path is correct
 import 'package:flutter/material.dart';
@@ -38,7 +38,7 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
         _users = fetchedUsers;
       });
     } catch (e) {
-      print('Error fetching users: $e');
+      logger.d('Error fetching users: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to load users: $e')),
       );
@@ -99,32 +99,26 @@ class _AllUsersScreenState extends State<AllUsersScreen> {
           orElse: () => throw Exception('User with ID $userId not found.'), // Handle case where user is not found
         );
 
-        if (userToClearBill != null) {
-          // 2. Call the correct method: updateUserBillAndRewards
-          //    Pass userId, newBill (0.0), and the user's current rewards.
-          final success = await GoogleSheetsService.updateUserBillAndRewards(
-            userId,
-            0.0, // Set new bill to 0.0
-            userToClearBill.rewards, // Keep current rewards as they are
-          );
+        // 2. Call the correct method: updateUserBillAndRewards
+        //    Pass userId, newBill (0.0), and the user's current rewards.
+        final success = await GoogleSheetsService.updateUserBillAndRewards(
+          userId,
+          0.0, // Set new bill to 0.0
+          userToClearBill.rewards, // Keep current rewards as they are
+        );
 
-          if (success) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Bill for $userName cleared successfully!')),
-            );
-            _fetchUsers(); // Refresh the list to show the updated bill
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Failed to clear bill for $userName.')),
-            );
-          }
+        if (success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Bill for $userName cleared successfully!')),
+          );
+          _fetchUsers(); // Refresh the list to show the updated bill
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Error: User data not found.')),
+            SnackBar(content: Text('Failed to clear bill for $userName.')),
           );
         }
-      } catch (e) {
-        print('Error clearing user bill: $e');
+            } catch (e) {
+        logger.d('Error clearing user bill: $e');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('An error occurred while clearing bill: $e')),
         );

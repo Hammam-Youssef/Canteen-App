@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:canteen_app_pro/screens/login_screen.dart'; // Or your initial screen
+import 'package:canteen_app_pro/config/config.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
@@ -30,7 +31,7 @@ class _SplashScreenState extends State<SplashScreen> {
       }
     }).catchError((error) {
       // Handle video initialization errors, e.g., video not found, corrupted
-      debugPrint('Error initializing video: $error');
+     logger.d('Error initializing video: $error');
       // Optionally, navigate immediately or show a static splash screen
       if (mounted) {
         _navigateToNextScreen();

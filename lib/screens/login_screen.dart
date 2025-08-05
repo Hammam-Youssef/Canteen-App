@@ -6,7 +6,7 @@ import 'package:canteen_app_pro/screens/employee_home_screen.dart';
 import 'package:canteen_app_pro/services/google_sheets_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart'; // Import this
-
+import 'package:canteen_app_pro/config/config.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
@@ -104,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
     } catch (e) {
-      print('Login Error: $e');
+      logger.d('Login Error: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('An error occurred during login: $e')),
       );
@@ -237,7 +237,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Checking connection...')),
                   );
-                  bool connected = await GoogleSheetsService.hasValidCredentials();
+                  bool connected = GoogleSheetsService.hasValidCredentials();
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(connected ? 'Connection Successful!' : 'Connection Failed!'),

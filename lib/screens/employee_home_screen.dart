@@ -1,5 +1,4 @@
 // lib/screens/employee_home_screen.dart
-import 'package:canteen_app_pro/models/employee_home_arguments.dart';
 import 'package:canteen_app_pro/models/user.dart'; // Import the User model
 import 'package:canteen_app_pro/screens/employee_items_list_screen.dart';
 import 'package:canteen_app_pro/screens/employee_redeem_screen.dart';
@@ -9,7 +8,7 @@ import 'package:canteen_app_pro/services/google_sheets_service.dart';
 import 'package:canteen_app_pro/widgets/custom_app_bar.dart'; // Import custom app bar
 import 'package:canteen_app_pro/widgets/rewards_card.dart'; // Import rewards card
 import 'package:flutter/material.dart';
-
+import 'package:canteen_app_pro/config/config.dart';
 
 class EmployeeHomeScreen extends StatefulWidget {
   final String userId;
@@ -53,7 +52,7 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
       }
     } catch (e) {
       _errorMessage = 'Failed to load user data: $e';
-      print('Error fetching user data: $e');
+      logger.d('Error fetching user data: $e');
     } finally {
       setState(() {
         _isLoading = false;

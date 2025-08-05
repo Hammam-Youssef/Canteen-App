@@ -3,6 +3,7 @@ import 'package:canteen_app_pro/models/item.dart';
 import 'package:canteen_app_pro/models/user.dart';
 import 'package:canteen_app_pro/services/google_sheets_service.dart';
 import 'package:flutter/material.dart';
+import 'package:canteen_app_pro/config/config.dart';
 
 // Define a type for the callback function for clarity
 typedef VoidCallback = void Function();
@@ -54,7 +55,7 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
         _calculateTotalSelectedValue(); // Calculate initial total
       });
     } catch (e) {
-      print('Error fetching items or user data: $e');
+      logger.d('Error fetching items or user data: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Failed to load items or user data.')),
       );
@@ -176,7 +177,7 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
                 newRewards += item.price * rewardRate;
               } else {
                 allTransactionsSuccessful = false;
-                print('Failed to record transaction for ${item.name}');
+                logger.d('Failed to record transaction for ${item.name}');
               }
             }
           }
@@ -218,7 +219,7 @@ class _EmployeeItemsListScreenState extends State<EmployeeItemsListScreen> {
           );
         }
       } catch (e) {
-        print('Error confirming selection: $e');
+        logger.d('Error confirming selection: $e');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('An error occurred during confirmation.')),
         );

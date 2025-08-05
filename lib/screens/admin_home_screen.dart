@@ -1,5 +1,6 @@
 // lib/screens/admin_home_screen.dart
 
+import 'package:canteen_app_pro/config/config.dart';
 import 'package:canteen_app_pro/screens/all_users.dart';
 import 'package:canteen_app_pro/screens/login_screen.dart';
 import 'package:canteen_app_pro/services/google_sheets_service.dart';
@@ -40,7 +41,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
         _totalBills = total;
       });
     } catch (e) {
-      print('Error fetching total bills: $e');
+      logger.d('Error fetching total bills: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to load total bills: $e')),
       );

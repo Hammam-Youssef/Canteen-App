@@ -2,6 +2,7 @@
 import 'package:canteen_app_pro/models/user.dart';
 import 'package:canteen_app_pro/services/google_sheets_service.dart';
 import 'package:flutter/material.dart';
+import 'package:canteen_app_pro/config/config.dart';
 
 // Define a type for the callback function for clarity
 typedef VoidCallback = void Function();
@@ -39,7 +40,7 @@ class _EmployeeRedeemScreenState extends State<EmployeeRedeemScreen> {
     try {
       _currentUser = await GoogleSheetsService.getUserById(widget.userId);
     } catch (e) {
-      print('Error fetching user data for redeem: $e');
+      logger.d('Error fetching user data for redeem: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Failed to load user data for redemption.')),
       );
@@ -139,7 +140,7 @@ class _EmployeeRedeemScreenState extends State<EmployeeRedeemScreen> {
           );
         }
       } catch (e) {
-        print('Error during redemption: $e');
+        logger.d('Error during redemption: $e');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('An error occurred during redemption.')),
         );

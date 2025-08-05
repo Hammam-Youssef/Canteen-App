@@ -1,5 +1,6 @@
 // lib/services/google_sheets_service.dart
 
+import 'package:canteen_app_pro/config/config.dart';
 import 'package:canteen_app_pro/models/item.dart';
 import 'package:canteen_app_pro/models/user.dart';
 import 'package:flutter/services.dart';
@@ -18,7 +19,7 @@ class GoogleSheetsService {
 
   static Future<bool> init() async {
     try {
-      print('🚀 Initializing Google Sheets connection...');
+      logger.d('🚀 Initializing Google Sheets connection...');
 
       // Ensure that 'assets/credentials/canteen.json' is correctly placed
       // and added to your pubspec.yaml assets section.
@@ -31,42 +32,42 @@ class GoogleSheetsService {
 
       _spreadsheet = await _gsheets!.spreadsheet(_spreadsheetId);
 
-      print('✅ Connected to spreadsheet with ID: $_spreadsheetId');
+      logger.d('✅ Connected to spreadsheet with ID: $_spreadsheetId');
 
       // Get worksheets by title (create if they don't exist)
       _usersWorksheet = _spreadsheet!.worksheetByTitle('Users');
       if (_usersWorksheet == null) {
-        print('📊 Creating Users worksheet and setting headers...');
+        logger.d('📊 Creating Users worksheet and setting headers...');
         _usersWorksheet = await _spreadsheet!.addWorksheet('Users');
         await _setupUsersSheet();
       } else {
         final firstRow = await _usersWorksheet!.values.row(1);
         // Assuming your setup expects 9 columns for full user data including rewards.
         if (firstRow.length < 9 || firstRow[8] != 'rewards' || firstRow[7] != 'balance') {
-          print(
+          logger.d(
               '⚠️ "rewards" or "balance" column missing or misplaced in Users sheet headers. Please ensure column I is "rewards" and column H is "balance".');
         }
       }
 
       _itemsWorksheet = _spreadsheet!.worksheetByTitle('Items');
       if (_itemsWorksheet == null) {
-        print('📊 Creating Items worksheet and setting headers...');
+        logger.d('📊 Creating Items worksheet and setting headers...');
         _itemsWorksheet = await _spreadsheet!.addWorksheet('Items');
         await _setupItemsSheet();
       }
 
       _transactionsWorksheet = _spreadsheet!.worksheetByTitle('Transactions');
       if (_transactionsWorksheet == null) {
-        print('📊 Creating Transactions worksheet and setting headers...');
+        logger.d('📊 Creating Transactions worksheet and setting headers...');
         _transactionsWorksheet = await _spreadsheet!.addWorksheet('Transactions');
         await _setupTransactionsSheet();
       }
 
-      print('✅ All worksheets ready');
+      logger.d('✅ All worksheets ready');
       return true;
     } catch (e, st) {
-      print('💥 Error initializing Google Sheets: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error initializing Google Sheets: $e');
+      logger.d('📍 Stack trace: $st');
       _gsheets = null; // Mark as not initialized on error
       return false;
     }
@@ -77,7 +78,7 @@ class GoogleSheetsService {
   }
 
   static Future<void> _setupUsersSheet() async {
-    print('Setting up Users sheet with headers.');
+    logger.d('Setting up Users sheet with headers.');
     await _usersWorksheet!.values.insertRow(1, [
       'user_id', // Column A (0)
       'email', // Column B (1)
@@ -89,11 +90,11 @@ class GoogleSheetsService {
       'balance', // Column H (7) - Current due amount
       'rewards', // Column I (8) - Rewards balance
     ]);
-    print('👥 Users sheet headers added.');
+    logger.d('👥 Users sheet headers added.');
   }
 
   static Future<void> _setupItemsSheet() async {
-    print('Setting up Items sheet...');
+    logger.d('Setting up Items sheet...');
     await _itemsWorksheet!.values.insertRow(1, [
       'item_id',
       'item_name',
@@ -102,11 +103,11 @@ class GoogleSheetsService {
       'category',
       'available'
     ]);
-    print('🍽️ Items sheet headers added.');
+    logger.d('🍽️ Items sheet headers added.');
   }
 
   static Future<void> _setupTransactionsSheet() async {
-    print('Setting up Transactions sheet...');
+    logger.d('Setting up Transactions sheet...');
     await _transactionsWorksheet!.values.insertRow(1, [
       'transaction_id',
       'user_id',
@@ -117,16 +118,16 @@ class GoogleSheetsService {
       'month',
       'year'
     ]);
-    print('💲 Transactions sheet headers added.');
+    logger.d('💲 Transactions sheet headers added.');
   }
 
   static Future<List<Item>> getAllItems() async {
     try {
-      print('Attempting to get all items from sheet...');
+      logger.d('Attempting to get all items from sheet...');
       if (_itemsWorksheet == null) {
         bool initialized = await init();
         if (!initialized || _itemsWorksheet == null) {
-          print('Items worksheet still not ready after re-initialization.');
+          logger.d('Items worksheet still not ready after re-initialization.');
           return [];
         }
       }
@@ -145,35 +146,35 @@ class GoogleSheetsService {
         if (row.length >= headers.length) {
           Map<String, dynamic> itemMap = {};
           for (int j = 0; j < headers.length; j++) {
-            if (headers[j] != null && headers[j]!.isNotEmpty) {
-              itemMap[headers[j]!] = row[j];
+            if (headers[j].isNotEmpty) {
+              itemMap[headers[j]] = row[j];
             }
           }
           try {
             itemList.add(Item.fromSheets(itemMap));
           } catch (e) {
-            print('Error parsing item row $i: $row. Error: $e');
+            logger.d('Error parsing item row $i: $row. Error: $e');
           }
         } else {
-          print('Skipping malformed item row at index $i: $row (fewer columns than headers)');
+          logger.d('Skipping malformed item row at index $i: $row (fewer columns than headers)');
         }
       }
-      print('Successfully retrieved ${itemList.length} items.');
+      logger.d('Successfully retrieved ${itemList.length} items.');
       return itemList;
     } catch (e, st) {
-      print('💥 Error getting all items: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error getting all items: $e');
+      logger.d('📍 Stack trace: $st');
       return [];
     }
   }
 
   static Future<List<User>> getAllUsers() async {
     try {
-      print('Attempting to get all users from sheet...');
+      logger.d('Attempting to get all users from sheet...');
       if (_usersWorksheet == null) {
         bool initialized = await init();
         if (!initialized || _usersWorksheet == null) {
-          print('Users worksheet still not ready after re-initialization.');
+          logger.d('Users worksheet still not ready after re-initialization.');
           return [];
         }
       }
@@ -188,24 +189,24 @@ class GoogleSheetsService {
       for (int i = 1; i < allRows.length; i++) {
         final row = allRows[i];
         try {
-          final List<String?> stringRow = row.map((e) => e?.toString()).toList();
+          final List<String?> stringRow = row.map((e) => e.toString()).toList();
           userList.add(User.fromSheets(stringRow));
         } catch (e) {
-          print('Error parsing user row $i: $row. Error: $e');
+          logger.d('Error parsing user row $i: $row. Error: $e');
         }
       }
-      print('Successfully retrieved ${userList.length} users.');
+      logger.d('Successfully retrieved ${userList.length} users.');
       return userList;
     } catch (e, st) {
-      print('💥 Error getting all users: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error getting all users: $e');
+      logger.d('📍 Stack trace: $st');
       return [];
     }
   }
 
   static Future<User?> getUserById(String userId) async {
     try {
-      print('Attempting to get user by ID: $userId');
+      logger.d('Attempting to get user by ID: $userId');
       if (_usersWorksheet == null) {
         await init();
       }
@@ -223,29 +224,29 @@ class GoogleSheetsService {
       final userIdColumnIndex = headers.indexOf('user_id');
 
       if (userIdColumnIndex == -1) {
-        print('Error: "user_id" column not found in Users sheet headers.');
+        logger.d('Error: "user_id" column not found in Users sheet headers.');
         return null;
       }
 
       for (int i = 1; i < allRows.length; i++) {
         final row = allRows[i];
-        if (row.length > userIdColumnIndex && row[userIdColumnIndex]?.toString() == userId) {
-          final List<String?> stringRow = row.map((e) => e?.toString()).toList();
+        if (row.length > userIdColumnIndex && row[userIdColumnIndex].toString() == userId) {
+          final List<String?> stringRow = row.map((e) => e.toString()).toList();
           return User.fromSheets(stringRow);
         }
       }
-      print('User with ID $userId not found.');
+      logger.d('User with ID $userId not found.');
       return null;
     } catch (e, st) {
-      print('💥 Error getting user by ID: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error getting user by ID: $e');
+      logger.d('📍 Stack trace: $st');
       return null;
     }
   }
 
   static Future<User?> getUserByEmail(String email) async {
     try {
-      print('Attempting to get user by email: $email');
+      logger.d('Attempting to get user by email: $email');
       if (_usersWorksheet == null) {
         await init();
       }
@@ -263,29 +264,29 @@ class GoogleSheetsService {
       final emailColumnIndex = headers.indexOf('email');
 
       if (emailColumnIndex == -1) {
-        print('Error: "email" column not found in Users sheet headers.');
+        logger.d('Error: "email" column not found in Users sheet headers.');
         return null;
       }
 
       for (int i = 1; i < allRows.length; i++) {
         final row = allRows[i];
-        if (row.length > emailColumnIndex && row[emailColumnIndex]?.toString() == email) {
-          final List<String?> stringRow = row.map((e) => e?.toString()).toList();
+        if (row.length > emailColumnIndex && row[emailColumnIndex].toString() == email) {
+          final List<String?> stringRow = row.map((e) => e.toString()).toList();
           return User.fromSheets(stringRow);
         }
       }
-      print('User with email $email not found.');
+      logger.d('User with email $email not found.');
       return null;
     } catch (e, st) {
-      print('💥 Error getting user by email: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error getting user by email: $e');
+      logger.d('📍 Stack trace: $st');
       return null;
     }
   }
 
   static Future<User?> authenticateUser(String email, String password) async {
     try {
-      print('Attempting to authenticate user: $email');
+      logger.d('Attempting to authenticate user: $email');
       if (_usersWorksheet == null) {
         await init();
       }
@@ -295,7 +296,7 @@ class GoogleSheetsService {
 
       final allRows = await _usersWorksheet!.values.allRows();
       if (allRows.isEmpty) {
-        print('No users found in sheet.');
+        logger.d('No users found in sheet.');
         return null;
       }
 
@@ -304,25 +305,25 @@ class GoogleSheetsService {
       final passwordColIndex = headers.indexOf('password');
 
       if (emailColIndex == -1 || passwordColIndex == -1) {
-        print('Error: "email" or "password" column not found in Users sheet headers.');
+        logger.d('Error: "email" or "password" column not found in Users sheet headers.');
         return null;
       }
 
       for (int i = 1; i < allRows.length; i++) {
         final row = allRows[i];
         if (row.length > emailColIndex && row.length > passwordColIndex) {
-          if (row[emailColIndex]?.toString() == email && row[passwordColIndex]?.toString() == password) {
-            final List<String?> stringRow = row.map((e) => e?.toString()).toList();
-            print('User $email authenticated successfully.');
+          if (row[emailColIndex].toString() == email && row[passwordColIndex].toString() == password) {
+            final List<String?> stringRow = row.map((e) => e.toString()).toList();
+            logger.d('User $email authenticated successfully.');
             return User.fromSheets(stringRow);
           }
         }
       }
-      print('Authentication failed for user: $email (+lid credentials).');
+      logger.d('Authentication failed for user: $email (+lid credentials).');
       return null;
     } catch (e, st) {
-      print('💥 Error during user authentication: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error during user authentication: $e');
+      logger.d('📍 Stack trace: $st');
       return null;
     }
   }
@@ -344,7 +345,7 @@ class GoogleSheetsService {
 
       final existingUser = await getUserByEmail(email);
       if (existingUser != null) {
-        print('User with email $email already exists.');
+        logger.d('User with email $email already exists.');
         return null;
       }
 
@@ -366,7 +367,7 @@ class GoogleSheetsService {
 
       final success = await _usersWorksheet!.values.appendRow(row);
       if (success) {
-        print('Successfully created user: $userName ($email)');
+        logger.d('Successfully created user: $userName ($email)');
         return User(
           id: newUserId,
           email: email,
@@ -377,12 +378,12 @@ class GoogleSheetsService {
           rewards: 0.0,
         );
       } else {
-        print('Failed to create user: $userName ($email)');
+        logger.d('Failed to create user: $userName ($email)');
         return null;
       }
     } catch (e, st) {
-      print('💥 Error creating user: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error creating user: $e');
+      logger.d('📍 Stack trace: $st');
       return null;
     }
   }
@@ -405,7 +406,7 @@ class GoogleSheetsService {
 
       final allRows = await _usersWorksheet!.values.allRows();
       if (allRows.isEmpty) {
-        print('No data in Users sheet to update balance.');
+        logger.d('No data in Users sheet to update balance.');
         return false;
       }
 
@@ -414,14 +415,14 @@ class GoogleSheetsService {
       final balanceColumnIndex = headers.indexOf('balance');
 
       if (userIdColumnIndex == -1 || balanceColumnIndex == -1) {
-        print('Error: "user_id" or "balance" column not found in Users sheet headers.');
+        logger.d('Error: "user_id" or "balance" column not found in Users sheet headers.');
         return false;
       }
 
       int? targetRowIndex;
       for (int i = 1; i < allRows.length; i++) {
         final row = allRows[i];
-        if (row.length > userIdColumnIndex && row[userIdColumnIndex]?.toString() == userId) {
+        if (row.length > userIdColumnIndex && row[userIdColumnIndex].toString() == userId) {
           targetRowIndex = i + 1; // Convert to 1-based index for GSheets API
           break;
         }
@@ -433,15 +434,15 @@ class GoogleSheetsService {
             column: balanceColumnIndex + 1, // Convert to 1-based index
             row: targetRowIndex
         );
-        print('Updated balance for user $userId to ${newBalance.toStringAsFixed(3)}');
+        logger.d('Updated balance for user $userId to ${newBalance.toStringAsFixed(3)}');
         return true;
       } else {
-        print('User with ID $userId not found for balance update.');
+        logger.d('User with ID $userId not found for balance update.');
         return false;
       }
     } catch (e, st) {
-      print('💥 Error updating user balance: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error updating user balance: $e');
+      logger.d('📍 Stack trace: $st');
       return false;
     }
   }
@@ -457,7 +458,7 @@ class GoogleSheetsService {
 
       final allRows = await _usersWorksheet!.values.allRows();
       if (allRows.isEmpty) {
-        print('No data in Users sheet to update rewards.');
+        logger.d('No data in Users sheet to update rewards.');
         return false;
       }
 
@@ -466,14 +467,14 @@ class GoogleSheetsService {
       final rewardsColumnIndex = headers.indexOf('rewards');
 
       if (userIdColumnIndex == -1 || rewardsColumnIndex == -1) {
-        print('Error: "user_id" or "rewards" column not found in Users sheet headers.');
+        logger.d('Error: "user_id" or "rewards" column not found in Users sheet headers.');
         return false;
       }
 
       int? targetRowIndex;
       for (int i = 1; i < allRows.length; i++) {
         final row = allRows[i];
-        if (row.length > userIdColumnIndex && row[userIdColumnIndex]?.toString() == userId) {
+        if (row.length > userIdColumnIndex && row[userIdColumnIndex].toString() == userId) {
           targetRowIndex = i + 1; // Convert to 1-based index for GSheets API
           break;
         }
@@ -485,28 +486,28 @@ class GoogleSheetsService {
             column: rewardsColumnIndex + 1, // Convert to 1-based index
             row: targetRowIndex
         );
-        print('Updated rewards for user $userId to ${newRewards.toStringAsFixed(3)}');
+        logger.d('Updated rewards for user $userId to ${newRewards.toStringAsFixed(3)}');
         return true;
       } else {
-        print('User with ID $userId not found for rewards update.');
+        logger.d('User with ID $userId not found for rewards update.');
         return false;
       }
     } catch (e, st) {
-      print('💥 Error updating user rewards: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error updating user rewards: $e');
+      logger.d('📍 Stack trace: $st');
       return false;
     }
   }
 
   static Future<bool> updateUserBillAndRewards(String userId, double newBill, double newRewards) async {
     try {
-      print('Attempting to update bill and rewards for user $userId...');
+      logger.d('Attempting to update bill and rewards for user $userId...');
       bool billUpdated = await updateUserBalance(userId, newBill);
       bool rewardsUpdated = await updateUserRewards(userId, newRewards);
       return billUpdated && rewardsUpdated;
     } catch (e, st) {
-      print('💥 Error updating user bill and rewards: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error updating user bill and rewards: $e');
+      logger.d('📍 Stack trace: $st');
       return false;
     }
   }
@@ -524,16 +525,16 @@ class GoogleSheetsService {
 
       final user = await getUserById(userId);
       if (user == null) {
-        print('User $userId not found for rewards redemption.');
+        logger.d('User $userId not found for rewards redemption.');
         return false;
       }
 
       if (amountToRedeem <= 0) {
-        print('Redemption amount must be positive.');
+        logger.d('Redemption amount must be positive.');
         return false;
       }
       if (user.rewards < amountToRedeem) {
-        print('User $userId has insufficient rewards (${user.rewards.toStringAsFixed(3)} KD) to redeem ${amountToRedeem.toStringAsFixed(3)} KD.');
+        logger.d('User $userId has insufficient rewards (${user.rewards.toStringAsFixed(3)} KD) to redeem ${amountToRedeem.toStringAsFixed(3)} KD.');
         return false;
       }
 
@@ -548,8 +549,8 @@ class GoogleSheetsService {
       // Update both bill and rewards using the combined function
       return await updateUserBillAndRewards(userId, updatedBill, updatedRewards);
     } catch (e, st) {
-      print('💥 Error redeeming rewards for user $userId: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error redeeming rewards for user $userId: $e');
+      logger.d('📍 Stack trace: $st');
       return false;
     }
   }
@@ -557,7 +558,7 @@ class GoogleSheetsService {
 
   static Future<double> getTotalBillsForAllUsers() async {
     try {
-      print('Attempting to get total bills for all users...');
+      logger.d('Attempting to get total bills for all users...');
       if (_usersWorksheet == null) {
         await init();
       }
@@ -574,7 +575,7 @@ class GoogleSheetsService {
       final balanceColumnIndex = headers.indexOf('balance');
 
       if (balanceColumnIndex == -1) {
-        print('Error: "balance" column not found in Users sheet headers.');
+        logger.d('Error: "balance" column not found in Users sheet headers.');
         return 0.0;
       }
 
@@ -582,14 +583,14 @@ class GoogleSheetsService {
       for (int i = 1; i < allRows.length; i++) {
         final row = allRows[i];
         if (row.length > balanceColumnIndex) {
-          totalBill += double.tryParse(row[balanceColumnIndex]?.toString() ?? '0.0') ?? 0.0;
+          totalBill += double.tryParse(row[balanceColumnIndex].toString() ?? '0.0') ?? 0.0;
         }
       }
-      print('Total bills for all users: ${totalBill.toStringAsFixed(3)} KD');
+      logger.d('Total bills for all users: ${totalBill.toStringAsFixed(3)} KD');
       return totalBill;
     } catch (e, st) {
-      print('💥 Error getting total bills for all users: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error getting total bills for all users: $e');
+      logger.d('📍 Stack trace: $st');
       return 0.0;
     }
   }
@@ -597,7 +598,7 @@ class GoogleSheetsService {
 
   static Future<List<Map<String, dynamic>>> getUserMonthlyTransactions(String userId, int month, int year) async {
     try {
-      print('Attempting to get monthly transactions for user $userId for $month/$year...');
+      logger.d('Attempting to get monthly transactions for user $userId for $month/$year...');
       if (_transactionsWorksheet == null) {
         await init();
       }
@@ -624,39 +625,39 @@ class GoogleSheetsService {
       if (userIdColIndex == -1 || monthColIndex == -1 || yearColIndex == -1 ||
           itemIdColIndex == -1 || itemNameColIndex == -1 || priceColIndex == -1 ||
           dateColIndex == -1) {
-        print('Error: One or more required columns missing in Transactions sheet headers.');
+        logger.d('Error: One or more required columns missing in Transactions sheet headers.');
         return [];
       }
 
       for (int i = 1; i < allRows.length; i++) {
         final row = allRows[i];
-        if (row.length > userIdColIndex && row[userIdColIndex]?.toString() == userId &&
-            int.tryParse(row[monthColIndex]?.toString() ?? '') == month &&
-            int.tryParse(row[yearColIndex]?.toString() ?? '') == year) {
+        if (row.length > userIdColIndex && row[userIdColIndex].toString() == userId &&
+            int.tryParse(row[monthColIndex].toString() ?? '') == month &&
+            int.tryParse(row[yearColIndex].toString() ?? '') == year) {
           transactions.add({
-            'transaction_id': row[0]?.toString(),
-            'user_id': row[userIdColIndex]?.toString(),
-            'item_id': row[itemIdColIndex]?.toString(),
-            'item_name': row[itemNameColIndex]?.toString(),
-            'price': double.tryParse(row[priceColIndex]?.toString() ?? '0.0') ?? 0.0,
-            'date': row[dateColIndex]?.toString(),
-            'month': int.tryParse(row[monthColIndex]?.toString() ?? '0') ?? 0,
-            'year': int.tryParse(row[yearColIndex]?.toString() ?? '0') ?? 0,
+            'transaction_id': row[0].toString(),
+            'user_id': row[userIdColIndex].toString(),
+            'item_id': row[itemIdColIndex].toString(),
+            'item_name': row[itemNameColIndex].toString(),
+            'price': double.tryParse(row[priceColIndex].toString() ?? '0.0') ?? 0.0,
+            'date': row[dateColIndex].toString(),
+            'month': int.tryParse(row[monthColIndex].toString() ?? '0') ?? 0,
+            'year': int.tryParse(row[yearColIndex].toString() ?? '0') ?? 0,
           });
         }
       }
-      print('Retrieved ${transactions.length} monthly transactions for user $userId.');
+      logger.d('Retrieved ${transactions.length} monthly transactions for user $userId.');
       return transactions;
     } catch (e, st) {
-      print('💥 Error getting user monthly transactions: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error getting user monthly transactions: $e');
+      logger.d('📍 Stack trace: $st');
       return [];
     }
   }
 
   static Future<Map<String, double>> getAllUsersMonthlyBills(int month, int year) async {
     try {
-      print('Attempting to get monthly bills for all users for $month/$year...');
+      logger.d('Attempting to get monthly bills for all users for $month/$year...');
       if (_transactionsWorksheet == null) {
         await init();
       }
@@ -678,25 +679,25 @@ class GoogleSheetsService {
       final yearColIndex = headers.indexOf('year');
 
       if (userIdColIndex == -1 || priceColIndex == -1 || monthColIndex == -1 || yearColIndex == -1) {
-        print('Error: One or more required columns missing in Transactions sheet headers for monthly bills.');
+        logger.d('Error: One or more required columns missing in Transactions sheet headers for monthly bills.');
         return {};
       }
 
       for (int i = 1; i < allRows.length; i++) {
         final row = allRows[i];
         if (row.length > userIdColIndex && row.length > priceColIndex &&
-            int.tryParse(row[monthColIndex]?.toString() ?? '') == month &&
-            int.tryParse(row[yearColIndex]?.toString() ?? '') == year) {
-          final userId = row[userIdColIndex]?.toString() ?? 'unknown_user';
-          final price = double.tryParse(row[priceColIndex]?.toString() ?? '0.0') ?? 0.0;
+            int.tryParse(row[monthColIndex].toString() ?? '') == month &&
+            int.tryParse(row[yearColIndex].toString() ?? '') == year) {
+          final userId = row[userIdColIndex].toString() ?? 'unknown_user';
+          final price = double.tryParse(row[priceColIndex].toString() ?? '0.0') ?? 0.0;
           monthlyBills.update(userId, (value) => value + price, ifAbsent: () => price);
         }
       }
-      print('Retrieved monthly bills for ${monthlyBills.length} users for $month/$year.');
+      logger.d('Retrieved monthly bills for ${monthlyBills.length} users for $month/$year.');
       return monthlyBills;
     } catch (e, st) {
-      print('💥 Error getting all users monthly bills: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error getting all users monthly bills: $e');
+      logger.d('📍 Stack trace: $st');
       return {};
     }
   }
@@ -735,15 +736,15 @@ class GoogleSheetsService {
 
       final success = await _transactionsWorksheet!.values.appendRow(row);
       if (success) {
-        print('Recorded transaction for user $userId: $itemName at $price');
+        logger.d('Recorded transaction for user $userId: $itemName at $price');
         return true;
       } else {
-        print('Failed to record transaction for user $userId: $itemName');
+        logger.d('Failed to record transaction for user $userId: $itemName');
         return false;
       }
     } catch (e, st) {
-      print('💥 Error recording transaction: $e');
-      print('📍 Stack trace: $st');
+      logger.d('💥 Error recording transaction: $e');
+      logger.d('📍 Stack trace: $st');
       return false;
     }
   }
