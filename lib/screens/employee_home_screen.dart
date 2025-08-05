@@ -1,4 +1,5 @@
 // lib/screens/employee_home_screen.dart
+import 'package:canteen_app_pro/helpers/preferences_manager.dart';
 import 'package:canteen_app_pro/models/user.dart'; // Import the User model
 import 'package:canteen_app_pro/screens/employee_items_list_screen.dart';
 import 'package:canteen_app_pro/screens/employee_redeem_screen.dart';
@@ -67,6 +68,7 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
   }
 
   void _logout() {
+    PreferencesManager.clearSharedPreferences();
     // Navigate back to the login screen and remove all other routes
     Navigator.pushAndRemoveUntil(
       context,
@@ -74,7 +76,6 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
       (Route<dynamic> route) => false,
     );
   }
-
 
   // Define screens that can be displayed by BottomNavigationBar
   List<Widget> _getScreens(BuildContext context) {
@@ -105,15 +106,18 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                                   'KD ${_currentUser!.currentBill.toStringAsFixed(3)}',
                               iconData: Icons.money,
                               iconColor: Colors.deepOrange,
-                              iconBackgroundColor: Colors.deepOrange.withValues(alpha:0.1),
+                              iconBackgroundColor:
+                                  Colors.deepOrange.withValues(alpha: 0.1),
                             ),
                             const SizedBox(height: 16),
                             RewardsCard(
                               title: 'Rewards',
-                              value: '${_currentUser!.rewards.toStringAsFixed(3)} Points',
+                              value:
+                                  '${_currentUser!.rewards.toStringAsFixed(3)} Points',
                               iconData: Icons.star,
                               iconColor: Colors.amber,
-                              iconBackgroundColor: Colors.amber.withValues(alpha:0.1),
+                              iconBackgroundColor:
+                                  Colors.amber.withValues(alpha: 0.1),
                             ),
                             const SizedBox(height: 24),
                             SizedBox(
@@ -130,11 +134,14 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
                                     ),
                                   );
                                 },
-                                icon: const Icon(Icons.history, color: Colors.white),
-                                label: const Text('View Monthly Bill', style: TextStyle(color: Colors.white)),
+                                icon: const Icon(Icons.history,
+                                    color: Colors.white),
+                                label: const Text('View Monthly Bill',
+                                    style: TextStyle(color: Colors.white)),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.blueAccent,
-                                  padding: const EdgeInsets.symmetric(vertical: 15),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 15),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),
@@ -166,7 +173,8 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(
-        userName: widget.userName, // Use widget.userName passed from LoginScreen
+        userName:
+            widget.userName, // Use widget.userName passed from LoginScreen
         backgroundColor: Colors.blueAccent, // Employee specific color
         actions: [
           IconButton(
@@ -208,7 +216,6 @@ class _EmployeeHomeScreenState extends State<EmployeeHomeScreen> {
         selectedItemColor: Colors.blueAccent,
         onTap: _onItemTapped,
       ),
-  
     );
   }
 }

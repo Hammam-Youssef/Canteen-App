@@ -1,11 +1,11 @@
 // lib/screens/login_screen.dart
 
+import 'package:canteen_app_pro/helpers/preferences_manager.dart';
 import 'package:canteen_app_pro/models/user.dart';
 import 'package:canteen_app_pro/screens/admin_home_screen.dart';
 import 'package:canteen_app_pro/screens/employee_home_screen.dart';
 import 'package:canteen_app_pro/services/google_sheets_service.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart'; // Import this
 import 'package:canteen_app_pro/config/config.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -23,16 +23,12 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false; // To show loading indicator
   bool _isPasswordVisible = false; // State for password visibility
 
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
+  // Returns the currently logged-in user, or null if not logged in
+  // User? get currentUser => _currentUser;
+  // User? _currentUser;
   Future<void> _loginUser() async {
     setState(() {
-      _isLoading = true; // Show loading indicator
+      _isLoading = true;
     });
 
     final email = _emailController.text.trim();
@@ -49,71 +45,76 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     try {
-      // Explicitly type loggedInUser as User?
       final User? loggedInUser =
           await GoogleSheetsService.authenticateUser(email, password);
 
-      if (loggedInUser != null) {
-        // Authentication successful!
-
-        // Define common arguments once to avoid duplication
-        final String userId = loggedInUser.id;
-        final String userName = loggedInUser.name;
-
-        // --- START Persistent Login: Save User ID and Login Status ---
-        final SharedPreferences prefs = await SharedPreferences.getInstance();
-        await prefs.setBool('isLoggedIn', true);
-        await prefs.setString('loggedInUserId', userId);
-        await prefs.setString(
-            'loggedInUserName', userName); // Save the user's name
-        await prefs.setBool(
-            'isAdminUser', loggedInUser.isAdmin); // Save admin status
-        // --- END Persistent Login ---
+      if (loggedInUser == null) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-                content: Text(
-                  'Login Successful!',
-                  style: TextStyle(color: Color(0xFF000000)),
-                ),
-                backgroundColor: Color(0xFFC8E6C9)),
-          );
-        }
-        // Now, check if the user is an admin and navigate accordingly.
-        if (loggedInUser.isAdmin) {
-          if (mounted) {
-            // Navigate to Admin Home Screen
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => AdminHomeScreen(
-                  userId: userId,
-                  userName: userName,
-                ),
-              ),
-            );
-          }
-        } else {
-          if (mounted) {
-            // Navigate to Employee Home Screen
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => EmployeeHomeScreen(
-                  userId: userId,
-                  userName: userName,
-                ),
-              ),
-            );
-          }
-        }
-      } else {
-        if (mounted) {
-          // Authentication failed
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Invalid email or password')),
           );
         }
+        setState(() {
+          _isLoading = false;
+        });
+        return;
+      }
+
+      // Admin/Employee role mismatch check
+      if (loggedInUser.isAdmin && !_isAdminLogin) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text('You are not authorized to login as Employee.')),
+          );
+        }
+        setState(() {
+          _isLoading = false;
+        });
+        return;
+      } else if (!loggedInUser.isAdmin && _isAdminLogin) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+                content: Text('You are not authorized to login as Admin.')),
+          );
+        }
+        setState(() {
+          _isLoading = false;
+        });
+        return;
+      }
+
+      // Save user info to Preferences
+      final String userId = loggedInUser.id;
+      final String userName = loggedInUser.name;
+
+      PreferencesManager.setLoggedIn(true);
+      PreferencesManager.setUserName(userName);
+      PreferencesManager.setLoggedInUserId(userId);
+      PreferencesManager.sharedPreferences
+          ?.setBool('isAdminUser', loggedInUser.isAdmin);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Login Successful!',
+              style: TextStyle(color: Color(0xFF000000)),
+            ),
+            backgroundColor: Color(0xFFC8E6C9),
+          ),
+        );
+
+        // Navigate to appropriate screen
+        final Widget destination = loggedInUser.isAdmin
+            ? AdminHomeScreen(userId: userId, userName: userName)
+            : EmployeeHomeScreen(userId: userId, userName: userName);
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => destination),
+        );
       }
     } catch (e) {
       logger.d('Login Error: $e');
@@ -124,7 +125,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } finally {
       setState(() {
-        _isLoading = false; // Hide loading indicator
+        _isLoading = false;
       });
     }
   }
@@ -225,16 +226,29 @@ class _LoginScreenState extends State<LoginScreen> {
               // but remember the actual admin check is now based on loggedInUser.isAdmin.
               // This checkbox might be redundant or used for a different purpose if not affecting auth logic.
               Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Checkbox(
-                    value: _isAdminLogin,
-                    onChanged: (bool? value) {
+                  ToggleButtons(
+                    isSelected: [_isAdminLogin, !_isAdminLogin],
+                    onPressed: (int index) {
                       setState(() {
-                        _isAdminLogin = value ?? false;
+                        _isAdminLogin = index == 0;
                       });
                     },
+                    borderRadius: BorderRadius.circular(10),
+                    selectedColor: Colors.white,
+                    fillColor: const Color(0xFF6A5ACD),
+                    children: const [
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.0),
+                        child: Text('Admin'),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.0),
+                        child: Text('Employee'),
+                      ),
+                    ],
                   ),
-                  const Text('Login as Admin'),
                 ],
               ),
               const SizedBox(height: 24.0),
@@ -286,5 +300,12 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
   }
 }

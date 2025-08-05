@@ -1,6 +1,7 @@
 // lib/screens/admin_home_screen.dart
 
 import 'package:canteen_app_pro/config/config.dart';
+import 'package:canteen_app_pro/helpers/preferences_manager.dart';
 import 'package:canteen_app_pro/screens/all_users.dart';
 import 'package:canteen_app_pro/screens/login_screen.dart';
 import 'package:canteen_app_pro/services/google_sheets_service.dart';
@@ -63,6 +64,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
   }
 
   void _logout() {
+    PreferencesManager.clearSharedPreferences();
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => const LoginScreen()),

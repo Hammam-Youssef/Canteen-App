@@ -1,4 +1,7 @@
 // lib/screens/splash_screen.dart
+import 'package:canteen_app_pro/helpers/preferences_manager.dart';
+import 'package:canteen_app_pro/screens/admin_home_screen.dart';
+import 'package:canteen_app_pro/screens/employee_home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:canteen_app_pro/screens/login_screen.dart'; // Or your initial screen
@@ -22,7 +25,8 @@ class _SplashScreenState extends State<SplashScreen> {
     _controller = VideoPlayerController.asset('assets/video/splash_screen.mp4');
 
     _controller.initialize().then((_) {
-      if (mounted) { // Ensure the widget is still in the tree
+      if (mounted) {
+        // Ensure the widget is still in the tree
         setState(() {
           _isInitialized = true;
         });
@@ -31,7 +35,7 @@ class _SplashScreenState extends State<SplashScreen> {
       }
     }).catchError((error) {
       // Handle video initialization errors, e.g., video not found, corrupted
-     logger.d('Error initializing video: $error');
+      logger.d('Error initializing video: $error');
       // Optionally, navigate immediately or show a static splash screen
       if (mounted) {
         _navigateToNextScreen();
@@ -40,7 +44,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
     _controller.addListener(() {
       // Check if the video has finished playing and if we haven't navigated yet
-      if (_controller.value.position >= _controller.value.duration && !_hasNavigated) {
+      if (_controller.value.position >= _controller.value.duration &&
+          !_hasNavigated) {
         _navigateToNextScreen();
       }
     });
@@ -50,15 +55,39 @@ class _SplashScreenState extends State<SplashScreen> {
     // Only navigate if the widget is still mounted and we haven't navigated previously
     if (mounted && !_hasNavigated) {
       _hasNavigated = true; // Set the flag immediately to prevent re-navigation
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => const LoginScreen()), // Navigate to your login screen
-      );
+      if (PreferencesManager.isLoggedIn()) {
+        // Navigate to the appropriate screen based on user type
+        if (PreferencesManager.isAdminUser()) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+                builder: (context) => AdminHomeScreen(
+                      userId: PreferencesManager.getLoggedInUserId()!,
+                      userName: PreferencesManager.loggedInUserName()!,
+                    )),
+          );
+        } else {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+                builder: (context) => EmployeeHomeScreen(
+                      userId: PreferencesManager.getLoggedInUserId()!,
+                      userName: PreferencesManager.loggedInUserName()!,
+                    )),
+          );
+        }
+      } else {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+              builder: (context) =>
+                  const LoginScreen()), // Navigate to your login screen
+        );
+      }
     }
   }
 
   @override
   void dispose() {
-    _controller.removeListener(_navigateToNextScreen); // Important: remove listener to prevent leaks
+    _controller.removeListener(
+        _navigateToNextScreen); // Important: remove listener to prevent leaks
     _controller.dispose();
     super.dispose();
   }
@@ -80,8 +109,13 @@ class _SplashScreenState extends State<SplashScreen> {
                       // while allowing FittedBox to handle the scaling and positioning.
                       // If the video's aspect ratio is 16:9, and the screen is 9:16,
                       // FittedBox.cover will make the 16:9 video fill the width and crop height.
-                      width: _controller.value.aspectRatio > 0 ? _controller.value.aspectRatio * _controller.value.size.height : MediaQuery.of(context).size.width,
-                      height: _controller.value.size.height > 0 ? _controller.value.size.height : MediaQuery.of(context).size.height,
+                      width: _controller.value.aspectRatio > 0
+                          ? _controller.value.aspectRatio *
+                              _controller.value.size.height
+                          : MediaQuery.of(context).size.width,
+                      height: _controller.value.size.height > 0
+                          ? _controller.value.size.height
+                          : MediaQuery.of(context).size.height,
                       child: VideoPlayer(_controller),
                     ),
                   ),

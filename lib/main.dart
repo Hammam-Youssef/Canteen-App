@@ -1,5 +1,6 @@
 // lib/main.dart
 import 'package:canteen_app_pro/config/config.dart';
+import 'package:canteen_app_pro/helpers/lazy_singletons.dart';
 import 'package:canteen_app_pro/screens/splash_screen.dart';
 import 'package:canteen_app_pro/services/google_sheets_service.dart';
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ void main() async {
   } else {
     logger.d("Google Sheets service initialized successfully.");
   }
+  LazySingletons.instance.session.setupDefaultSession();
 
   runApp(const CanteenAppPro());
 }
