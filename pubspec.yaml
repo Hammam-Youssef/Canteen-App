@@ -1,7 +1,7 @@
 # pubspec.yaml
 name: canteen_app_pro
 description: A new Flutter project for canteen management.
-publish_to: 'none' # Remove this line if you intend to publish to pub.dev
+publish_to: none # Remove this line if you intend to publish to pub.dev
 
 version: 1.0.0+1
 
@@ -16,6 +16,7 @@ dependencies:
   gsheets: ^0.4.1 # Using a specific stable version that generally works well.
   video_player: ^2.9.3
   shared_preferences: ^2.5.1
+  logger: ^1.1.0
 
 dev_dependencies:
   flutter_test:
@@ -24,24 +25,11 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
 
 flutter_launcher_icons:
-  android: "launcher_icon"
+  android: launcher_icon
   ios: true
-  image_path: "assets/icons/Logo.png"
+  image_path: assets/icons/Logo.png
   icon_size: 60
   min_sdk_android: 21 # android min sdk min:16, default 21
-  web:
-    generate: true
-    image_path: "assets/icons/Logo.png"
-    background_color: "#hexcode"
-    theme_color: "#hexcode"
-  windows:
-    generate: true
-    image_path: "assets/icons/Logo.png"
-    icon_size: 60 # min:48, max:256, default: 48
-  macos:
-    generate: true
-    image_path: "assets/icons/Logo.png"
-
 flutter:
   uses-material-design: true
 

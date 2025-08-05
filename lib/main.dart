@@ -1,9 +1,8 @@
 // lib/main.dart
-import 'package:canteen_app_pro/screens/login_screen.dart';
+import 'package:canteen_app_pro/config/config.dart';
 import 'package:canteen_app_pro/screens/splash_screen.dart';
 import 'package:canteen_app_pro/services/google_sheets_service.dart';
 import 'package:flutter/material.dart';
-
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized(); // Ensure Flutter binding is initialized
@@ -12,10 +11,10 @@ void main() async {
   bool sheetsInitialized = await GoogleSheetsService.init();
 
   if (!sheetsInitialized) {
-    print("WARNING: Google Sheets service could not be initialized.");
+    logger.d("WARNING: Google Sheets service could not be initialized.");
     // Optionally, handle this error, e.g., show an alert to the user.
   } else {
-    print("Google Sheets service initialized successfully.");
+    logger.d("Google Sheets service initialized successfully.");
   }
 
   runApp(const CanteenAppPro());
