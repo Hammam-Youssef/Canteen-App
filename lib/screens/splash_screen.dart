@@ -1,10 +1,10 @@
 // lib/screens/splash_screen.dart
 import 'package:canteen_app_pro/helpers/preferences_manager.dart';
-import 'package:canteen_app_pro/screens/admin_home_screen.dart';
-import 'package:canteen_app_pro/screens/employee_home_screen.dart';
+import 'package:canteen_app_pro/screens/home/admin_home_screen.dart';
+import 'package:canteen_app_pro/screens/home/employee_home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import 'package:canteen_app_pro/screens/login_screen.dart'; // Or your initial screen
+import 'package:canteen_app_pro/screens/login/login_screen.dart'; // Or your initial screen
 import 'package:canteen_app_pro/config/config.dart';
 
 class SplashScreen extends StatefulWidget {

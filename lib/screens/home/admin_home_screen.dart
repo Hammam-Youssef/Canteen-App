@@ -3,7 +3,7 @@
 import 'package:canteen_app_pro/config/config.dart';
 import 'package:canteen_app_pro/helpers/preferences_manager.dart';
 import 'package:canteen_app_pro/screens/all_users.dart';
-import 'package:canteen_app_pro/screens/login_screen.dart';
+import 'package:canteen_app_pro/screens/login/login_screen.dart';
 import 'package:canteen_app_pro/services/google_sheets_service.dart';
 import 'package:flutter/material.dart';
 import 'package:canteen_app_pro/widgets/custom_app_bar.dart'; // Import the custom app bar

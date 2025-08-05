@@ -2,8 +2,8 @@
 
 import 'package:canteen_app_pro/helpers/preferences_manager.dart';
 import 'package:canteen_app_pro/models/user.dart';
-import 'package:canteen_app_pro/screens/admin_home_screen.dart';
-import 'package:canteen_app_pro/screens/employee_home_screen.dart';
+import 'package:canteen_app_pro/screens/home/admin_home_screen.dart';
+import 'package:canteen_app_pro/screens/home/employee_home_screen.dart';
 import 'package:canteen_app_pro/services/google_sheets_service.dart';
 import 'package:flutter/material.dart';
 import 'package:canteen_app_pro/config/config.dart';
@@ -18,8 +18,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  bool _isAdminLogin =
-      false; // State for the 'Login as Admin' checkbox (though login logic handles isAdmin from User model)
+  bool _isAdminLogin = false; // State for the 'Login as Admin' checkbox (though login logic handles isAdmin from User model)
   bool _isLoading = false; // To show loading indicator
   bool _isPasswordVisible = false; // State for password visibility
 
