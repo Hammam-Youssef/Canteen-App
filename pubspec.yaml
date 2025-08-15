@@ -1,6 +1,4 @@
-# pubspec.yaml
 name: canteen_app_pro
-description: A new Flutter project for canteen management.
 publish_to: none # Remove this line if you intend to publish to pub.dev
 
 version: 1.0.0+1
@@ -17,6 +15,7 @@ dependencies:
   video_player: ^2.9.3
   shared_preferences: ^2.5.1
   logger: ^1.1.0
+  firebase_core: ^4.0.0
 
 dev_dependencies:
   flutter_test:
