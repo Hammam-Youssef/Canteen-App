@@ -3,7 +3,6 @@ import 'package:canteen_app_pro/config/config.dart';
 import 'package:canteen_app_pro/helpers/lazy_singletons.dart';
 import 'package:canteen_app_pro/screens/splash_screen.dart';
 import 'package:canteen_app_pro/services/google_sheets_service.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
 void main() async {
@@ -11,7 +10,6 @@ void main() async {
 
   // Initialize GoogleSheetsService
   bool sheetsInitialized = await GoogleSheetsService.init();
-  await Firebase.initializeApp();
 
   if (!sheetsInitialized) {
     logger.d("WARNING: Google Sheets service could not be initialized.");

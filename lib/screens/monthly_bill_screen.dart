@@ -1,4 +1,5 @@
 // lib/screens/monthly_bill_screen.dart
+import 'package:canteen_app_pro/helpers/date_helpers.dart';
 import 'package:canteen_app_pro/services/google_sheets_service.dart';
 import 'package:flutter/material.dart';
 import 'package:canteen_app_pro/config/config.dart';
@@ -202,7 +203,7 @@ class _MonthlyBillScreenState extends State<MonthlyBillScreen> {
                                 Text('User: ${transaction['user_name'] ?? 'N/A'}', style: const TextStyle(fontStyle: FontStyle.italic)),
                               Text('Item: ${transaction['item_name']}'),
                               Text('Price: \$${(transaction['price'] as double).toStringAsFixed(2)}'),
-                              Text('Date: ${transaction['date']}'),
+                              Text('Date: ${DateHelpers.formatDate(transaction['date'])}',),
                             ],
                           ),
                         ),
