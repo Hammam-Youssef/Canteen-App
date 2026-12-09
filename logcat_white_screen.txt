@@ -1,2 +1,0 @@
---------- beginning of main
-07-11 23:10:36.607  1930 11711 W APM_AudioPolicyManager: getDeviceConnectionState() undeclared device, type 00000004
