@@ -14,7 +14,11 @@ main{max-width:640px;margin:0 auto;padding:14px}
 .login{max-width:360px;margin:8vh auto;padding:20px;display:flex;flex-direction:column;gap:12px;text-align:center}
 .logo{width:96px;height:96px;object-fit:contain;margin:0 auto}
 h1{margin:0;color:var(--p);font-size:24px}
-input,select{width:100%;padding:12px;border:1px solid #cfcde6;border-radius:10px;font-size:16px;background:#fff}
+input,select{width:100%;padding:12px;border:1px solid #cfcde6;border-radius:10px;font-size:16px;background:#fff;color:#222;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;touch-action:manipulation}
+form.login{margin:8vh auto}
+.pwrap{position:relative}
+.pwrap input{padding-right:64px}
+.show{position:absolute;right:6px;top:6px;bottom:6px;border:0;background:#e4e1f5;color:var(--p);border-radius:8px;padding:0 12px;font-size:14px;cursor:pointer}
 .btn{background:var(--p);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;cursor:pointer}
 .btn:disabled{opacity:.6}
 .ghost{background:transparent;color:#fff;border:1px solid #fff9;border-radius:8px;padding:6px 12px;cursor:pointer}
@@ -92,13 +96,20 @@ function logout(expired) {
 }
 
 function loginView() {
-  $('#app').innerHTML = `<div class="login">
+  $('#app').innerHTML = `<form class="login" id="lf" autocomplete="on">
     <img src="Logo.png" class="logo" alt="" onerror="this.remove()">
     <h1>Canteen Login</h1>
-    <input id="em" type="email" placeholder="Email" autocomplete="username">
-    <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
-    <button id="go" class="btn">Login</button></div>`;
-  const go = async () => {
+    <input id="em" name="username" type="email" inputmode="email" placeholder="Email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="pwrap"><input id="pw" name="password" type="password" placeholder="Password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button type="button" id="sh" class="show">Show</button></div>
+    <button id="go" type="submit" class="btn">Login</button></form>`;
+  $('#sh').onclick = () => {
+    const p = $('#pw'), show = p.type === 'password';
+    p.type = show ? 'text' : 'password';
+    $('#sh').textContent = show ? 'Hide' : 'Show';
+  };
+  $('#lf').onsubmit = async ev => {
+    ev.preventDefault();
     const b = $('#go'), email = $('#em').value.trim(), password = $('#pw').value;
     if (!email || !password) return toast('Please enter email and password', false);
     b.disabled = true; b.textContent = 'Signing in…';
@@ -107,8 +118,6 @@ function loginView() {
       S = { token: d.token, user: d.user }; save(); tab = d.user.isAdmin ? 'users' : 'items'; home();
     } catch (e) { toast(msg(e), false); b.disabled = false; b.textContent = 'Login'; }
   };
-  $('#go').onclick = go;
-  $('#pw').onkeydown = e => e.key === 'Enter' && go();
 }
 
 function shell(title, tabs) {
