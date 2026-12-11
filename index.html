@@ -160,11 +160,20 @@ async function itemsTab() {
   try { items = (await api('getAllItems')).filter(i => i.available); }
   catch (e) { return b.innerHTML = '<p class="muted">' + esc(msg(e)) + '</p>'; }
   const total = () => items.reduce((s, i) => s + i.price * (Q[i.itemId] || 0), 0);
-  b.innerHTML = (items.map((i, k) => `<div class="row"><div><b>${esc(i.itemName)}</b><small>${esc(i.category)} · ${kd(i.price)}</small></div>
-    <div class="qty"><button data-k="${k}" data-d="-1">−</button><span data-q="${k}">0</span><button data-k="${k}" data-d="1">+</button></div></div>`).join('')
-    || '<p class="muted">No items available.</p>')
-    + `<div class="bar"><span>Total: <b id="tot"></b></span><button id="buy" class="btn">Confirm purchase</button></div>`;
+  b.innerHTML = `<input id="srch" type="search" placeholder="Search items…" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin-bottom:10px">
+    <div id="list"></div>
+    <div class="bar"><span>Total: <b id="tot"></b></span><button id="buy" class="btn">Confirm purchase</button></div>`;
   const upd = () => { b.querySelectorAll('[data-q]').forEach(s => s.textContent = Q[items[s.dataset.q].itemId] || 0); $('#tot').textContent = kd(total()); };
+  // k is the index in the full items array, so quantities stay correct while filtering
+  const draw = () => {
+    const q = $('#srch').value.trim().toLowerCase();
+    const rows = items.map((i, k) => [i, k]).filter(([i]) => !q || (i.itemName + ' ' + i.category).toLowerCase().includes(q));
+    $('#list').innerHTML = rows.map(([i, k]) => `<div class="row"><div><b>${esc(i.itemName)}</b><small>${esc(i.category)} · ${kd(i.price)}</small></div>
+      <div class="qty"><button data-k="${k}" data-d="-1">−</button><span data-q="${k}">0</span><button data-k="${k}" data-d="1">+</button></div></div>`).join('')
+      || '<p class="muted">' + (items.length ? 'No items match your search.' : 'No items available.') + '</p>';
+    upd();
+  };
+  $('#srch').oninput = draw;
   b.onclick = e => {
     const t = e.target;
     if (t.dataset.k === undefined) return;
@@ -172,7 +181,7 @@ async function itemsTab() {
     Q[id] = Math.max(0, Math.min(50, (Q[id] || 0) + +t.dataset.d));
     upd();
   };
-  upd();
+  draw();
   $('#buy').onclick = async () => {
     if (total() <= 0) return toast('Please select items before confirming.', false);
     if (!confirm('Total amount: ' + kd(total()) + '. Confirm purchase?')) return;
