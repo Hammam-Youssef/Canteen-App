@@ -3,8 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Canteen App</title>
-<link rel="icon" href="Logo.png">
+<title>Valtech Canteen</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6A5ACD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Canteen">
 <style>
 :root{--p:#6A5ACD;--bg:#f2f1f8;--ink:#222;--mut:#777;--ok:#c8e6c9;--bad:#ffcdd2}
 *{box-sizing:border-box}
@@ -12,7 +17,8 @@ body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;bac
 header{background:var(--p);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;position:sticky;top:0;z-index:5}
 main{max-width:640px;margin:0 auto;padding:14px}
 .login{max-width:360px;margin:8vh auto;padding:20px;display:flex;flex-direction:column;gap:12px;text-align:center}
-.logo{width:96px;height:96px;object-fit:contain;margin:0 auto}
+.logo{width:120px;height:120px;object-fit:contain;margin:0 auto;border-radius:26px;box-shadow:0 2px 8px #0002}
+.hl{width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-right:8px}
 h1{margin:0;color:var(--p);font-size:24px}
 input,select{width:100%;padding:12px;border:1px solid #cfcde6;border-radius:10px;font-size:16px;background:#fff;color:#222;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text;touch-action:manipulation}
 form.login{margin:8vh auto}
@@ -98,7 +104,7 @@ function logout(expired) {
 function loginView() {
   $('#app').innerHTML = `<form class="login" id="lf" autocomplete="on">
     <img src="Logo.png" class="logo" alt="" onerror="this.remove()">
-    <h1>Canteen Login</h1>
+    <h1>Valtech Canteen</h1>
     <input id="em" name="username" type="email" inputmode="email" placeholder="Email" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
     <div class="pwrap"><input id="pw" name="password" type="password" placeholder="Password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
     <button type="button" id="sh" class="show">Show</button></div>
@@ -121,7 +127,7 @@ function loginView() {
 }
 
 function shell(title, tabs) {
-  $('#app').innerHTML = `<header><b>${esc(title)}</b><button id="out" class="ghost">Logout</button></header>
+  $('#app').innerHTML = `<header><span><img src="icon-192.png" class="hl" alt="" onerror="this.remove()"><b>${esc(title)}</b></span><button id="out" class="ghost">Logout</button></header>
     <main><div id="top"></div><nav>${tabs.map(([k, l]) => `<button data-t="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</nav><section id="body"></section></main>`;
   $('#out').onclick = () => logout();
   document.querySelectorAll('nav button').forEach(b => b.onclick = () => { tab = b.dataset.t; home(); });
